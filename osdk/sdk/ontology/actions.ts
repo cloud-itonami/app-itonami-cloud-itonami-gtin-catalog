@@ -1,5 +1,3 @@
-export { provisionDownstreamAccess } from './actions/provisionDownstreamAccess.js';
-export { recordGovernorDecision } from './actions/recordGovernorDecision.js';
-export { registerGtinAlias } from './actions/registerGtinAlias.js';
-export { runCanonicalizationPhase } from './actions/runCanonicalizationPhase.js';
-export { verifyBrandOwnership } from './actions/verifyBrandOwnership.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
