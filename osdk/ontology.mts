@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,324 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-gtin-catalog under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objProductIdentity = defineObject({
-  apiName: "ProductIdentity",
-  displayName: "Canonical Product Identity",
-  pluralDisplayName: "Canonical Product Identitys",
-  description: "The single authoritative product record that all GTIN aliases resolve to; holds the canonical name, brand, and category for a trade item.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtinCatalogSchemeEntry = defineObject({
+  apiName: "GtinCatalogSchemeEntry",
+  displayName: "GTIN-CATALOG Scheme Entry",
+  pluralDisplayName: "GTIN-CATALOG Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (GTIN-CATALOG).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    canonicalName: str(),
-    brandOwner: str(),
-    categoryCode: str(),
-    lastCanonicalizedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGtinAlias = defineObject({
-  apiName: "GtinAlias",
-  displayName: "GTIN Alias",
-  pluralDisplayName: "GTIN Aliases",
-  description: "A barcode identifier (GTIN-14, JAN, UPC, EAN) that maps to a canonical product identity; may be a duplicate or variant alias.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtinCatalogConceptNode = defineObject({
+  apiName: "GtinCatalogConceptNode",
+  displayName: "GTIN-CATALOG Concept Node",
+  pluralDisplayName: "GTIN-CATALOG Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    gtinCode: str(),
-    normalizedGtin: str(),
-    aliasType: str(),
-    checkDigitValid: bool(),
-    firstSeenAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objBrandOwnership = defineObject({
-  apiName: "BrandOwnership",
-  displayName: "Brand Ownership Record",
-  pluralDisplayName: "Brand Ownership Records",
-  description: "Tracks which entity owns a brand and the delegation or licensing chain for brand rights used in product identity resolution.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtinCatalogCrosswalkEdge = defineObject({
+  apiName: "GtinCatalogCrosswalkEdge",
+  displayName: "GTIN-CATALOG Crosswalk Edge",
+  pluralDisplayName: "GTIN-CATALOG Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting GTIN-CATALOG concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    brandName: str(),
-    ownerEntity: str(),
-    licenseTier: str(),
-    ownershipVerifiedAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCanonicalizationPhase = defineObject({
-  apiName: "CanonicalizationPhase",
-  displayName: "Canonicalization Phase",
-  pluralDisplayName: "Canonicalization Phases",
-  description: "A discrete phase in the canonicalization pipeline (ingest, validate, deduplicate, resolve, publish) tracked per processing run.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtinCatalogReceipt = defineObject({
+  apiName: "GtinCatalogReceipt",
+  displayName: "GTIN-CATALOG Yataverse Receipt",
+  pluralDisplayName: "GTIN-CATALOG Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for GTIN-CATALOG.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    phaseName: str(),
-    status: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    recordsProcessed: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCatalogGovernorDecision = defineObject({
-  apiName: "CatalogGovernorDecision",
-  displayName: "Catalog Governor Decision",
-  pluralDisplayName: "Catalog Governor Decisions",
-  description: "An audit-ledger entry recording a governance decision made by the Product Catalog Governor, such as approving a merge, rejecting an alias, or flagging a conflict.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    decisionType: str(),
-    rationale: str(),
-    decidedAt: ts(),
-    isFinal: bool(),
-    confidenceScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDownstreamConsumer = defineObject({
-  apiName: "DownstreamConsumer",
-  displayName: "Downstream Consumer",
-  pluralDisplayName: "Downstream Consumers",
-  description: "A retail or e-commerce system that subscribes to clean product data from the catalog service.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    consumerName: str(),
-    subscriptionTier: str(),
-    lastSyncedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkGtinAliasResolvesToIdentity = defineLink({
-  apiName: "gtinAliasResolvesToIdentity",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objGtinAlias,
+    object: objGtinCatalogSchemeEntry,
     metadata: {
-      apiName: "gtinAliases",
-      displayName: "gtinAliases",
-      pluralDisplayName: "gtinAliases",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProductIdentity,
+    object: objGtinCatalogConceptNode,
     metadata: {
-      apiName: "resolvedIdentity",
-      displayName: "resolvedIdentity",
-      pluralDisplayName: "resolvedIdentity",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkIdentityCarriesBrandOwnership = defineLink({
-  apiName: "identityCarriesBrandOwnership",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objProductIdentity,
+    object: objGtinCatalogConceptNode,
     metadata: {
-      apiName: "brandOwnerships",
-      displayName: "brandOwnerships",
-      pluralDisplayName: "brandOwnerships",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBrandOwnership,
+    object: objGtinCatalogCrosswalkEdge,
     metadata: {
-      apiName: "carriedIdentity",
-      displayName: "carriedIdentity",
-      pluralDisplayName: "carriedIdentity",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkGovernorDecisionGovernsAlias = defineLink({
-  apiName: "governorDecisionGovernsAlias",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objCatalogGovernorDecision,
+    object: objGtinCatalogSchemeEntry,
     metadata: {
-      apiName: "governedAliases",
-      displayName: "governedAliases",
-      pluralDisplayName: "governedAliases",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGtinAlias,
+    object: objGtinCatalogReceipt,
     metadata: {
-      apiName: "governingDecision",
-      displayName: "governingDecision",
-      pluralDisplayName: "governingDecision",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkPhaseContainsGovernorDecision = defineLink({
-  apiName: "phaseContainsGovernorDecision",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "gtinCatalogToRepositoryAnchor",
   one: {
-    object: objCanonicalizationPhase,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "phaseDecisions",
-      displayName: "phaseDecisions",
-      pluralDisplayName: "phaseDecisions",
+      apiName: "gtinCatalogGovernedRecords",
+      displayName: "gtinCatalogGovernedRecords",
+      pluralDisplayName: "gtinCatalogGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCatalogGovernorDecision,
+    object: objGtinCatalogSchemeEntry,
     metadata: {
-      apiName: "containingPhase",
-      displayName: "containingPhase",
-      pluralDisplayName: "containingPhase",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkIdentityServedToConsumer = defineLink({
-  apiName: "identityServedToConsumer",
+export const linkToCanonicalParent = defineLink({
+  apiName: "gtinCatalogToCanonicalParent",
   one: {
-    object: objProductIdentity,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "servedIdentities",
-      displayName: "servedIdentities",
-      pluralDisplayName: "servedIdentities",
+      apiName: "gtinCatalogSchemeItems",
+      displayName: "gtinCatalogSchemeItems",
+      pluralDisplayName: "gtinCatalogSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDownstreamConsumer,
+    object: objGtinCatalogSchemeEntry,
     metadata: {
-      apiName: "consumingIdentity",
-      displayName: "consumingIdentity",
-      pluralDisplayName: "consumingIdentity",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterGtinAlias = defineCreateObjectAction({
-  objectType: objGtinAlias,
-  apiName: "register-gtin-alias",
-  displayName: "Register GTIN Alias",
-  description: "Registers a new GTIN/JAN/UPC/EAN barcode alias into the catalog, validating the GS1 mod-10 check digit and linking it to a canonical product identity.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objGtinCatalogSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm GTIN-CATALOG scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    gtinCode: reqStr(),
-    normalizedGtin: reqStr(),
-    aliasType: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -357,17 +363,17 @@ export const actionRegisterGtinAlias = defineCreateObjectAction({
   },
 });
 
-export const actionRunCanonicalizationPhase = defineCreateObjectAction({
-  objectType: objCanonicalizationPhase,
-  apiName: "run-canonicalization-phase",
-  displayName: "Run Canonicalization Phase",
-  description: "Initiates or advances a canonicalization phase (ingest, validate, deduplicate, resolve, publish) for a batch of GTIN aliases.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objGtinCatalogConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a GTIN-CATALOG concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    phaseName: reqStr(),
-    status: reqStr(),
-    startedAt: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -376,55 +382,17 @@ export const actionRunCanonicalizationPhase = defineCreateObjectAction({
   },
 });
 
-export const actionRecordGovernorDecision = defineCreateObjectAction({
-  objectType: objCatalogGovernorDecision,
-  apiName: "record-governor-decision",
-  displayName: "Record Governor Decision",
-  description: "Logs a governance decision (approve-merge, reject-alias, flag-conflict, escalate) made by the Product Catalog Governor into the audit ledger.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objGtinCatalogCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from GTIN-CATALOG.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    decisionType: reqStr(),
-    rationale: reqStr(),
-    decidedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyBrandOwnership = defineCreateObjectAction({
-  objectType: objBrandOwnership,
-  apiName: "verify-brand-ownership",
-  displayName: "Verify Brand Ownership",
-  description: "Marks a brand ownership record as independently verified, updating the verification timestamp and enabling downstream identity resolution.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    brandName: reqStr(),
-    ownerEntity: reqStr(),
-    licenseTier: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionProvisionDownstreamAccess = defineCreateObjectAction({
-  objectType: objDownstreamConsumer,
-  apiName: "provision-downstream-access",
-  displayName: "Provision Downstream Access",
-  description: "Registers or updates a downstream retail/e-commerce consumer and assigns a subscription tier for clean product data delivery.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    consumerName: reqStr(),
-    subscriptionTier: reqStr(),
-    lastSyncedAt: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -1,6 +1,6 @@
-export { BrandOwnership } from './objects/BrandOwnership.js';
-export { CanonicalizationPhase } from './objects/CanonicalizationPhase.js';
-export { CatalogGovernorDecision } from './objects/CatalogGovernorDecision.js';
-export { DownstreamConsumer } from './objects/DownstreamConsumer.js';
-export { GtinAlias } from './objects/GtinAlias.js';
-export { ProductIdentity } from './objects/ProductIdentity.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { GtinCatalogConceptNode } from './objects/GtinCatalogConceptNode.js';
+export { GtinCatalogCrosswalkEdge } from './objects/GtinCatalogCrosswalkEdge.js';
+export { GtinCatalogReceipt } from './objects/GtinCatalogReceipt.js';
+export { GtinCatalogSchemeEntry } from './objects/GtinCatalogSchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';

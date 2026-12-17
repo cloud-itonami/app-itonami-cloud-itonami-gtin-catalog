@@ -1,42 +1,34 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-gtin-cat-v1",
   "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiGtinCatalog",
-  "ontologySha256": "5f140fc1e51d29379ef555e3953186ef3da15980c9ff7855f823d347c3348e60",
-  "ontologyMetadataSha256": "2ff768c7d47904f9ed33f189869fce504e42cab567be184138c7a3619c1ff0fa",
-  "sdkTreeSha256": "d75a5dbbb387ec4aa3e012384c6233dc845cfa315bc12d8151e88a170645f49b",
-  "fileCount": 19,
+  "ontologySha256": "b91e0ad15cda577d644f4b97d0bc22fdf4c07d7cd5cc344cb916bd9a69d9799c",
+  "ontologyMetadataSha256": "0861f20ea19ba9697dc032755c6b36b5e2e5486ed71de9e6973ea71a147ffcf9",
+  "sdkTreeSha256": "50ff7d586f285308511f71566c04087ea4f58ecbf35f8844adaff1a53011dba5",
+  "fileCount": 17,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
-      "sha256": "b010e3d1011db29e9b8dfa8bd7df51b1976612078e9e9022a26c73ab56da8a85"
+      "sha256": "8429c5fdb7e84ab6a921bdac053de3492a7543eaee1684763ca1abf3c02c0ee6"
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "240cb0ace29b94201aeb03f0d3ec1c5269e8857a488aebb7b1e31f54282db688"
+      "sha256": "b183cfd44b8e660f12956f2dfc5c935e7d8968467c1470e273230734088ccad7"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "a0b30f6a18024326cd48ba49e83c390ece13f2f8bf42c24bfd2e2431209df7ff"
+      "sha256": "086a4b07bcb80a462cb8cf34ac93f890d7179780e6a469707329754b1a516aef"
     },
     {
-      "path": "sdk/ontology/actions/provisionDownstreamAccess.ts",
-      "sha256": "451fe214cb0119435cee856235dba3188d78f085e3840e2edf358012898c1a38"
+      "path": "sdk/ontology/actions/confirmTaxonomyScheme.ts",
+      "sha256": "7466b12310054a878dc0839dfaaa3050430bb4a2786e1275962f93b6ddb4b5ea"
     },
     {
-      "path": "sdk/ontology/actions/recordGovernorDecision.ts",
-      "sha256": "1de4246d8e968600f61047096df8ecb7558914d37ff8730203a3b253d2915b80"
+      "path": "sdk/ontology/actions/recordCrosswalkEdge.ts",
+      "sha256": "63c395d1dff9b9e493defb59a8914a170b344a0944179eeec3632a7f8b8c3d5a"
     },
     {
-      "path": "sdk/ontology/actions/registerGtinAlias.ts",
-      "sha256": "1fcb4b324e71cd6682ee33176ae8f23c7e33fa7b5fa18f50defd05ab108a573f"
-    },
-    {
-      "path": "sdk/ontology/actions/runCanonicalizationPhase.ts",
-      "sha256": "26123459f6be37267296dc6aeb6aaa137140d6543e5b33adbd52ec5636e265d1"
-    },
-    {
-      "path": "sdk/ontology/actions/verifyBrandOwnership.ts",
-      "sha256": "d31e3f9155254b13adcc796da4cee23a125cab12757df2ae494fc2e2bba8e6c7"
+      "path": "sdk/ontology/actions/registerConceptNode.ts",
+      "sha256": "9a65a0bd729b4f45192269a796bb9d819292b2f507a6c8751d1752c4c630a44b"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +40,35 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "d11ffd9fad110ae80d3914d6a26996cd0e8c532411b5a7a5b953fe24b6476250"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "fe931496ef6b69a2c905ed725769cbc630b94751f859f8e6cfc4d67ce051c4c7"
+      "sha256": "dc0433e384d9894eb669993f9b57bf09ebac1cdad15fd7534f0cc6d86d600868"
     },
     {
-      "path": "sdk/ontology/objects/BrandOwnership.ts",
-      "sha256": "d278ccca7621f85d10162422912a69ea88a4bb96a7df5c41548a74781acfc101"
+      "path": "sdk/ontology/objects/BunruiTaikeiScheme.ts",
+      "sha256": "20fb98eb9b3cdecea834072e87d821aa3a118b638b3b2ac7c257a9972b583268"
     },
     {
-      "path": "sdk/ontology/objects/CanonicalizationPhase.ts",
-      "sha256": "e629452d61c762b6cb51711ce2872040153ea3b25e55fcf2a98fd55edd7787e8"
+      "path": "sdk/ontology/objects/GtinCatalogConceptNode.ts",
+      "sha256": "80a66bc69adcf75c3eebd0f9fe7edf59351817e01d673d2fbf5f54f676bfb55e"
     },
     {
-      "path": "sdk/ontology/objects/CatalogGovernorDecision.ts",
-      "sha256": "daecbbfa8b36e2fda2ca465700ccd535f2c8e1b103d8664b837f3581a16002f1"
+      "path": "sdk/ontology/objects/GtinCatalogCrosswalkEdge.ts",
+      "sha256": "e143ef73186dc6c4630b8199b8340c94a6149a4f8c3841857d653004b682b30d"
     },
     {
-      "path": "sdk/ontology/objects/DownstreamConsumer.ts",
-      "sha256": "51481f91453620ec1b2cce79e87e27068d02b6c9685520827fd7eb9738614cab"
+      "path": "sdk/ontology/objects/GtinCatalogReceipt.ts",
+      "sha256": "8e821fbdf30ea387399d40a0676acaef1685c2924ae591d009c18b45dfcaba92"
     },
     {
-      "path": "sdk/ontology/objects/GtinAlias.ts",
-      "sha256": "2ff09f91effc621b4263f3abc22fa96618504b2c39064d4341dbc506bd87d0f9"
+      "path": "sdk/ontology/objects/GtinCatalogSchemeEntry.ts",
+      "sha256": "4289c4e825cb257663968c6d7a297594983880d3a58d76b70511ebbac49be2af"
     },
     {
-      "path": "sdk/ontology/objects/ProductIdentity.ts",
-      "sha256": "ebcfb5b96f9231d92a02a8c4f4be4fc140300d558aa54cc3762b5c9fdb6bf229"
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "22e879367b079d3222866f8a60514e95c25a0eb54fea14e96537903e19b00397"
     },
     {
       "path": "sdk/ontology/queries.ts",

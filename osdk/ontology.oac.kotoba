@@ -2,115 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.gtincatalogcanonicalization.ontology
+(ontology cloud.itonami.gtincatalog.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-gtin-catalog")
-  (:iri-base "https://itonami.cloud/ns/gtin-catalog-canonicalization#")
+  (:iri-base "https://itonami.cloud/ns/gtin-catalog#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :gtin-catalog-canonicalization/ProductIdentity
+  (class :gtin-catalog/GtinCatalogSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-catalog-canonicalization/DomainGovernedArtifact])
-    (:primary-key :gtin-catalog-canonicalization/entityId)
-    (:required [:gtin-catalog-canonicalization/entityId :gtin-catalog-canonicalization/canonicalName :gtin-catalog-canonicalization/brandOwner :gtin-catalog-canonicalization/categoryCode :gtin-catalog-canonicalization/lastCanonicalizedAt :gtin-catalog-canonicalization/isActive])
-    (:invariant "The Advisor proposes canonicalization actions but never executes them; execution authority is reserved to the Governor.")
-    (:meaning "Advisor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-catalog/schemeEntryId)
+    (:required [:gtin-catalog/schemeEntryId :gtin-catalog/schemeCode :gtin-catalog/canonicalParentScheme :gtin-catalog/codebookDigest :gtin-catalog/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (GTIN-CATALOG)"))
 
-  (class :gtin-catalog-canonicalization/GtinAlias
+  (class :gtin-catalog/GtinCatalogConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-catalog-canonicalization/DomainGovernedArtifact])
-    (:primary-key :gtin-catalog-canonicalization/entityId)
-    (:required [:gtin-catalog-canonicalization/entityId :gtin-catalog-canonicalization/gtinCode :gtin-catalog-canonicalization/normalizedGtin :gtin-catalog-canonicalization/aliasType :gtin-catalog-canonicalization/checkDigitValid :gtin-catalog-canonicalization/firstSeenAt])
-    (:invariant "Every state transition in the catalog must be authorized by a Governor decision recorded in the audit ledger before it takes effect.")
-    (:meaning "Governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-catalog/conceptNodeId)
+    (:required [:gtin-catalog/conceptNodeId :gtin-catalog/classificationCode :gtin-catalog/canonicalLabel :gtin-catalog/hierarchyDepth :gtin-catalog/parentConceptCode :gtin-catalog/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in GTIN-CATALOG hierarchy"))
 
-  (class :gtin-catalog-canonicalization/BrandOwnership
+  (class :gtin-catalog/GtinCatalogCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-catalog-canonicalization/DomainGovernedArtifact])
-    (:primary-key :gtin-catalog-canonicalization/entityId)
-    (:required [:gtin-catalog-canonicalization/entityId :gtin-catalog-canonicalization/brandName :gtin-catalog-canonicalization/ownerEntity :gtin-catalog-canonicalization/licenseTier :gtin-catalog-canonicalization/ownershipVerifiedAt :gtin-catalog-canonicalization/isVerified])
-    (:invariant "Each canonicalization operation is idempotent; re-running a completed phase must not produce duplicate records or side effects.")
-    (:meaning "Operation"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-catalog/crosswalkEdgeId)
+    (:required [:gtin-catalog/crosswalkEdgeId :gtin-catalog/targetSchemeCode :gtin-catalog/targetConceptCode :gtin-catalog/mappingRelation :gtin-catalog/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for GTIN-CATALOG"))
 
-  (class :gtin-catalog-canonicalization/CanonicalizationPhase
+  (class :gtin-catalog/GtinCatalogReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-catalog-canonicalization/DomainGovernedArtifact])
-    (:primary-key :gtin-catalog-canonicalization/entityId)
-    (:required [:gtin-catalog-canonicalization/entityId :gtin-catalog-canonicalization/phaseName :gtin-catalog-canonicalization/status :gtin-catalog-canonicalization/startedAt :gtin-catalog-canonicalization/completedAt :gtin-catalog-canonicalization/recordsProcessed])
-    (:invariant "Phases execute strictly in order (ingest → validate → deduplicate → resolve → publish); a phase cannot start until its predecessor is comple")
-    (:meaning "Phase"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-catalog/receiptId)
+    (:required [:gtin-catalog/receiptId :gtin-catalog/rootCid :gtin-catalog/storageBackend :gtin-catalog/verifiedAt :gtin-catalog/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for GTIN-CATALOG"))
 
-  (class :gtin-catalog-canonicalization/CatalogGovernorDecision
-    (:extends [:kotoba/Resource])
-    (:implements [:gtin-catalog-canonicalization/DomainGovernedArtifact])
-    (:primary-key :gtin-catalog-canonicalization/entityId)
-    (:required [:gtin-catalog-canonicalization/entityId :gtin-catalog-canonicalization/decisionType :gtin-catalog-canonicalization/rationale :gtin-catalog-canonicalization/decidedAt :gtin-catalog-canonicalization/isFinal :gtin-catalog-canonicalization/confidenceScore])
-    (:invariant "Simulation runs operate on a shadow copy of the catalog and must never mutate production state or emit real downstream events.")
-    (:meaning "Simulation"))
+  (relation :gtin-catalog/schemeToConceptNodes
+    (:from :gtin-catalog/GtinCatalogSchemeEntry)
+    (:to :gtin-catalog/GtinCatalogConceptNode)
+    (:foreign-key :gtin-catalog/schemeEntryId))
 
-  (class :gtin-catalog-canonicalization/DownstreamConsumer
-    (:extends [:kotoba/Resource])
-    (:implements [:gtin-catalog-canonicalization/DomainGovernedArtifact])
-    (:primary-key :gtin-catalog-canonicalization/entityId)
-    (:required [:gtin-catalog-canonicalization/entityId :gtin-catalog-canonicalization/consumerName :gtin-catalog-canonicalization/subscriptionTier :gtin-catalog-canonicalization/lastSyncedAt :gtin-catalog-canonicalization/isActive])
-    (:invariant "All catalog state is persisted through the Store with append-only audit history; no record may be silently overwritten without a correspondi")
-    (:meaning "Store"))
+  (relation :gtin-catalog/conceptToCrosswalkEdges
+    (:from :gtin-catalog/GtinCatalogConceptNode)
+    (:to :gtin-catalog/GtinCatalogCrosswalkEdge)
+    (:foreign-key :gtin-catalog/conceptNodeId))
 
-  (relation :gtin-catalog-canonicalization/gtinAliasResolvesToIdentity
-    (:from :gtin-catalog-canonicalization/GtinAlias)
-    (:to :gtin-catalog-canonicalization/ProductIdentity)
-    (:foreign-key :gtin-catalog-canonicalization/entityId))
+  (relation :gtin-catalog/schemeToReceipts
+    (:from :gtin-catalog/GtinCatalogSchemeEntry)
+    (:to :gtin-catalog/GtinCatalogReceipt)
+    (:foreign-key :gtin-catalog/schemeEntryId))
 
-  (relation :gtin-catalog-canonicalization/identityCarriesBrandOwnership
-    (:from :gtin-catalog-canonicalization/ProductIdentity)
-    (:to :gtin-catalog-canonicalization/BrandOwnership)
-    (:foreign-key :gtin-catalog-canonicalization/entityId))
+  (cross-relation :gtin-catalog/gtinCatalogToRepositoryAnchor
+    (:from :gtin-catalog/GtinCatalogSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :gtin-catalog/repositoryAnchorId))
 
-  (relation :gtin-catalog-canonicalization/governorDecisionGovernsAlias
-    (:from :gtin-catalog-canonicalization/CatalogGovernorDecision)
-    (:to :gtin-catalog-canonicalization/GtinAlias)
-    (:foreign-key :gtin-catalog-canonicalization/entityId))
+  (cross-relation :gtin-catalog/gtinCatalogToCanonicalParent
+    (:from :gtin-catalog/GtinCatalogSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :gtin-catalog/canonicalTargetId))
 
-  (relation :gtin-catalog-canonicalization/phaseContainsGovernorDecision
-    (:from :gtin-catalog-canonicalization/CanonicalizationPhase)
-    (:to :gtin-catalog-canonicalization/CatalogGovernorDecision)
-    (:foreign-key :gtin-catalog-canonicalization/entityId))
-
-  (relation :gtin-catalog-canonicalization/identityServedToConsumer
-    (:from :gtin-catalog-canonicalization/ProductIdentity)
-    (:to :gtin-catalog-canonicalization/DownstreamConsumer)
-    (:foreign-key :gtin-catalog-canonicalization/entityId))
-
-  (action :gtin-catalog-canonicalization/register-gtin-alias
-    (:target :gtin-catalog-canonicalization/GtinAlias)
+  (action :gtin-catalog/confirm-taxonomy-scheme
+    (:target :gtin-catalog/GtinCatalogSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new GTIN/JAN/UPC/EAN barcode alias into the catalog, validating the GS1 mod-10 check digit and linking it to a canonical product identity."))
+    (:meaning "Confirm GTIN-CATALOG scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :gtin-catalog-canonicalization/run-canonicalization-phase
-    (:target :gtin-catalog-canonicalization/CanonicalizationPhase)
+  (action :gtin-catalog/register-concept-node
+    (:target :gtin-catalog/GtinCatalogConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates or advances a canonicalization phase (ingest, validate, deduplicate, resolve, publish) for a batch of GTIN aliases."))
+    (:meaning "Deterministically register a GTIN-CATALOG concept node from the official codebook."))
 
-  (action :gtin-catalog-canonicalization/record-governor-decision
-    (:target :gtin-catalog-canonicalization/CatalogGovernorDecision)
+  (action :gtin-catalog/record-crosswalk-edge
+    (:target :gtin-catalog/GtinCatalogCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a governance decision (approve-merge, reject-alias, flag-conflict, escalate) made by the Product Catalog Governor into the audit ledger."))
-
-  (action :gtin-catalog-canonicalization/verify-brand-ownership
-    (:target :gtin-catalog-canonicalization/BrandOwnership)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a brand ownership record as independently verified, updating the verification timestamp and enabling downstream identity resolution."))
-
-  (action :gtin-catalog-canonicalization/provision-downstream-access
-    (:target :gtin-catalog-canonicalization/DownstreamConsumer)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Registers or updates a downstream retail/e-commerce consumer and assigns a subscription tier for clean product data delivery."))
+    (:meaning "Record a verified crosswalk edge from GTIN-CATALOG."))
 
 )
